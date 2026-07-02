@@ -5,81 +5,142 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Disease Game</title>
 <style>
+  * { box-sizing: border-box; }
   body {
     margin: 0;
     min-height: 100vh;
-    background: #0f172a;
-    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #1e293b, #0f172a 70%);
+    font-family: Arial, Helvetica, sans-serif;
     color: #f1f5f9;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
   }
-  .game {
+  .card {
     width: 100%;
-    max-width: 500px;
+    max-width: 540px;
     background: #1e293b;
-    border-radius: 16px;
-    padding: 24px;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
   }
   h1 {
     text-align: center;
-    margin-top: 0;
+    margin: 0 0 6px;
+    font-size: 1.8rem;
   }
-  #symptomBox {
-    background: #0f172a;
-    border-radius: 10px;
-    padding: 16px;
-    margin: 16px 0;
-    font-size: 1.1rem;
+  .subtitle {
+    text-align: center;
+    color: #94a3b8;
+    margin-bottom: 20px;
+  }
+  #startScreen, #endScreen {
     text-align: center;
   }
+  #startScreen p, #endScreen p {
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+  .bigBtn {
+    background: #38bdf8;
+    color: #052e2e;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+  .bigBtn:hover { background: #0284c7; color: white; }
+
+  #gameScreen { display: none; }
+
+  .headerRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+    color: #cbd5e1;
+  }
+  .headerRow span b { color: #f1f5f9; }
+
+  .timerTrack {
+    height: 6px;
+    background: #334155;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  #timerBar {
+    height: 100%;
+    width: 100%;
+    background: #38bdf8;
+    transition: width 1s linear, background 0.3s;
+  }
+
+  .diffTag {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+  .diffEasy { background: #14532d; color: #86efac; }
+  .diffMedium { background: #78350f; color: #fcd34d; }
+  .diffHard { background: #7f1d1d; color: #fca5a5; }
+
+  #symptomText {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 18px;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
   .optBtn {
     display: block;
     width: 100%;
     background: #334155;
     color: #f1f5f9;
     border: none;
-    padding: 12px;
-    margin: 8px 0;
-    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    border-radius: 10px;
     font-size: 1rem;
+    text-align: left;
     cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
   }
-  .optBtn:hover { background: #475569; }
-  .correct { background: #22c55e !important; color: black; }
-  .wrong { background: #ef4444 !important; color: black; }
+  .optBtn:hover:not(:disabled) {
+    background: #475569;
+    transform: translateY(-1px);
+  }
+  .optBtn:disabled { cursor: default; }
+  .optBtn.correct { background: #22c55e; color: #052e16; font-weight: bold; }
+  .optBtn.wrong { background: #ef4444; color: #450a0a; font-weight: bold; }
+
+  .feedback {
+    text-align: center;
+    min-height: 24px;
+    margin: 10px 0;
+    font-weight: bold;
+  }
+  .feedback.good { color: #4ade80; }
+  .feedback.bad { color: #f87171; }
+
   #nextBtn {
     display: none;
     width: 100%;
-    padding: 12px;
-    margin-top: 12px;
+    padding: 14px;
     background: #38bdf8;
+    color: #052e2e;
     border: none;
-    border-radius: 8px;
-    font-size: 1rem;
-    cursor: pointer;
-  }
-  #scoreLine {
-    text-align: center;
-    margin-top: 10px;
-    color: #94a3b8;
-  }
-</style>
-</head>
-<body>
-
-<div class="game">
-  <h1>Disease Game</h1>
-  <div id="symptomBox">Loading...</div>
-  <div id="optionsBox"></div>
-  <button id="nextBtn">Next Question</button>
-  <div id="scoreLine"></div>
-</div>
-
-<script>
-var questions = [
-  {
-    symptom: "You have painful boils on your face that keep coming back, along with clogged pores and red bumps.",
-    options:
+    border-radius: 10px;
+    font-size:
